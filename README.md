@@ -22,6 +22,14 @@ The **actual 32-bit microcode word interpreter is not implemented**: no ROM cont
 python -m unittest discover -v
 ```
 
+A C++ translation of the same simulation lives in `rtx4000.hpp` / `rtx4000.cpp`
+(mirrors the Python module; `Fault` maps to a C++ exception, `encode`/`encode_dual`
+validation to `std::invalid_argument`). Build and run its mirrored test suite with:
+
+```sh
+make test
+```
+
 ```python
 from rtx4000 import RTX4000, encode, encode_dual, install_reference_subset
 cpu = RTX4000(memory={
