@@ -36,8 +36,7 @@ class RTX4000:
     data: list[int] = field(default_factory=list)
     returns: list[int] = field(default_factory=list)
     nar: int = 0
-    dhi: int = 0
-    dlo: int = 0
+    dhi: list[int] = field(default_factory=lambda: [0, 0])  # DHI[0]/DHI[1] pair; DHI[0] mirrors TOS
     addr: int = 0
     base: list[int] = field(default_factory=lambda: [0, 0, 0, 0])
     cycles: int = 0
@@ -74,13 +73,13 @@ class RTX4000:
         if len(self.data) >= self.stack_limit:
             raise Fault("data stack overflow (paging/interrupt not modeled)")
         self.data.append(value & MASK)
-        self.dhi = self.data[-1]
+        self.dhi[0] = self.data[-1]
 
     def pop(self) -> int:
         if not self.data:
             raise Fault("data stack underflow")
         value = self.data.pop()
-        self.dhi = self.data[-1] if self.data else 0
+        self.dhi[0] = self.data[-1] if self.data else 0
         return value
 
     def push_return(self, value: int) -> None:
@@ -269,4 +268,4 @@ def _swap(c: RTX4000) -> None:
     if len(c.data) < 2:
         raise Fault("data stack underflow")
     c.data[-1], c.data[-2] = c.data[-2], c.data[-1]
-    c.dhi = c.data[-1]
+    c.dhi[0] = c.data[-1]
